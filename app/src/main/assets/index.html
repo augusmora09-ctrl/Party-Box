@@ -5,105 +5,799 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>PartyBox</title>
 <style>
-:root{--bg:#090b16;--panel:#14182b;--panel2:#1b2140;--purple:#8b5cf6;--pink:#ec4899;--blue:#38bdf8;--text:#f8fafc;--muted:#9ca3af;--green:#34d399}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 20% 0,#25204c 0,transparent 35%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
-button,input,textarea{font:inherit}button{border:0;border-radius:14px;padding:12px 16px;background:linear-gradient(135deg,var(--purple),var(--pink));color:white;font-weight:800;cursor:pointer}
-button.secondary{background:#29304f}button:disabled{opacity:.45}
+:root{--bg:#090b16;--panel:#14182b;--panel2:#1b2140;--purple:#8b5cf6;--pink:#ec4899;--blue:#38bdf8;--text:#f8fafc;--muted:#9ca3af;--green:#34d399;--amber:#fbbf24;--red:#f87171}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(circle at 20% 0,#25204c 0,transparent 35%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,input,textarea{font:inherit}
+button{border:0;border-radius:14px;padding:12px 16px;background:linear-gradient(135deg,var(--purple),var(--pink));color:white;font-weight:800;cursor:pointer}
+button.secondary{background:#29304f}
+button.success{background:linear-gradient(135deg,#059669,#34d399);color:#06281e}
+button:disabled{opacity:.45;cursor:not-allowed}
 input,textarea{width:100%;background:#0d1122;border:1px solid #343b5c;border-radius:12px;color:white;padding:13px;outline:none}
-.wrap{max-width:1050px;margin:auto;padding:20px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:28px;font-weight:950;letter-spacing:-1px}.brand span{color:#c4b5fd}.muted{color:var(--muted)}.panel{background:linear-gradient(145deg,#171b31,#101426);border:1px solid #2b3150;border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 12px 35px #0003}
-h1{font-size:clamp(30px,6vw,58px);line-height:1.02;margin:14px 0}h2{margin:5px 0 14px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.game{background:linear-gradient(145deg,#22284a,#151a30);border:1px solid #343b61;border-radius:18px;padding:16px;min-height:135px;text-align:left}.game .emoji{font-size:32px}.game strong{display:block;font-size:18px;margin:8px 0 3px}.game small{color:#b8bfd4}.hidden{display:none!important}.pill{background:#272d4a;color:#c4b5fd;padding:7px 11px;border-radius:30px;font-size:12px;font-weight:800}.player{display:inline-flex;gap:7px;align-items:center;background:#222844;padding:9px 12px;border-radius:30px;margin:4px}.dot{width:9px;height:9px;background:var(--green);border-radius:50%}.big{font-size:clamp(32px,7vw,76px);font-weight:950;letter-spacing:-2px}.center{text-align:center}.timer{font-size:clamp(42px,9vw,100px);font-weight:950;color:#c4b5fd}.answer{display:flex;gap:8px;margin:8px 0}.answer input{flex:1}.wide{width:100%}.choice{background:#252c4c;margin:6px 0;width:100%;text-align:left}.scoreline{display:flex;justify-content:space-between;padding:10px;border-bottom:1px solid #303653}.display .wrap{max-width:1400px}.display h1{font-size:clamp(48px,8vw,110px)}.display .panel{padding:28px}.display .game{min-height:180px}.hint{font-size:13px;color:var(--muted)}canvas{width:100%;height:260px;background:white;border-radius:14px;touch-action:none}
+.wrap{max-width:1050px;margin:auto;padding:20px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:28px;font-weight:950;letter-spacing:-1px}
+.brand span{color:#c4b5fd}
+.muted{color:var(--muted)}
+.panel{background:linear-gradient(145deg,#171b31,#101426);border:1px solid #2b3150;border-radius:22px;padding:18px;margin:14px 0;box-shadow:0 12px 35px #0003}
+h1{font-size:clamp(28px,6vw,54px);line-height:1.05;margin:12px 0}
+h2{margin:6px 0 12px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.game{background:linear-gradient(145deg,#22284a,#151a30);border:1px solid #343b61;border-radius:18px;padding:16px;min-height:125px;text-align:left;transition:transform .12s,border-color .12s}
+.game.active{border-color:#c4b5fd;box-shadow:0 0 0 2px #8b5cf666;transform:translateY(-2px)}
+.game .emoji{font-size:30px}
+.game strong{display:block;font-size:17px;margin:8px 0 3px}
+.game small{color:#b8bfd4}
+.hidden{display:none!important}
+.pill{background:#272d4a;color:#c4b5fd;padding:7px 11px;border-radius:30px;font-size:12px;font-weight:800}
+.player{display:inline-flex;gap:7px;align-items:center;background:#222844;padding:9px 12px;border-radius:30px;margin:4px}
+.dot{width:9px;height:9px;background:var(--green);border-radius:50%}
+.big{font-size:clamp(26px,6vw,64px);font-weight:950;letter-spacing:-1.5px;word-break:break-word}
+.center{text-align:center}
+.answer{display:flex;gap:8px;margin:10px 0}
+.answer input{flex:1}
+.wide{width:100%}
+.scoreline{display:flex;justify-content:space-between;gap:12px;padding:10px;border-bottom:1px solid #303653;align-items:center}
+.display .wrap{max-width:1400px}
+.display h1{font-size:clamp(42px,7vw,92px)}
+.display .panel{padding:28px}
+.hint{font-size:13px;color:var(--muted)}
+canvas{width:100%;aspect-ratio:16/10;background:white;border-radius:14px;touch-action:none;display:block}
+.stage-box{background:#0d1122;border:1px solid #343b5c;border-radius:18px;padding:18px;margin:12px 0}
+.secret-word{background:linear-gradient(135deg,#311042,#1b2140);border:1px solid #ec4899;border-radius:16px;padding:14px;margin:10px 0}
+.memory-strip{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-size:clamp(34px,7vw,64px);padding:14px}
+.signal-box{border-radius:20px;padding:34px 18px;font-size:clamp(28px,6vw,54px);font-weight:950;background:#3b1624;border:2px solid var(--red)}
+.signal-box.go{background:#0b3b2c;border-color:var(--green);color:#6ee7b7}
+.badge-ok{color:var(--green);font-weight:800}
 </style>
 </head>
-<body><main id="app" class="wrap"></main>
+<body>
+<main id="app" class="wrap"></main>
 <script>
-const $=s=>document.querySelector(s), params=new URLSearchParams(location.search), mode=params.get('mode')||'player';
-const app=$('#app');
-const games=[
-{id:'majority',name:'La mayoría gana',emoji:'🗳️',desc:'Piensa como el grupo y adivina la respuesta popular.'},
-{id:'quick',name:'¿Qué tan rápido eres?',emoji:'⚡',desc:'Reacciona cuando aparezca la señal.'},
-{id:'categories',name:'Categorías',emoji:'🔤',desc:'Responde palabras con la letra indicada.'},
-{id:'memory',name:'Memoria visual',emoji:'🧠',desc:'Observa, recuerda y responde.'},
-{id:'taboo',name:'Palabras prohibidas',emoji:'🤐',desc:'Haz que adivinen sin decir las palabras vetadas.'},
-{id:'charades',name:'Mímica',emoji:'🎭',desc:'Representa una palabra sin hablar.'},
-{id:'draw',name:'Dibujo relámpago',emoji:'🎨',desc:'Dibuja y deja que los demás adivinen.'},
-{id:'who',name:'¿Quién soy?',emoji:'🕵️',desc:'Descubre el personaje haciendo preguntas.'}
+const MAX_PLAYERS = 10;
+const $ = s => document.querySelector(s);
+const params = new URLSearchParams(location.search);
+const mode = params.get('mode') || 'player';
+const isHost = mode === 'host';
+const isDisplay = mode === 'display';
+const app = $('#app');
+
+const GAMES = [
+  {id:'majority',name:'La mayoría gana',emoji:'🗳️',desc:'Piensa como el grupo y responde lo más popular.'},
+  {id:'quick',name:'¿Qué tan rápido eres?',emoji:'⚡',desc:'Toca cuando la pantalla principal cambie a verde.'},
+  {id:'categories',name:'Categorías',emoji:'🔤',desc:'Responde una palabra que empiece con la letra.'},
+  {id:'memory',name:'Memoria visual',emoji:'🧠',desc:'Observa los objetos en pantalla y escríbelos.'},
+  {id:'taboo',name:'Palabras prohibidas',emoji:'🤐',desc:'Haz que adivinen sin decir las palabras vetadas.'},
+  {id:'charades',name:'Mímica',emoji:'🎭',desc:'Actúa sin hablar para que los demás adivinen.'},
+  {id:'draw',name:'Dibujo relámpago',emoji:'🎨',desc:'Un jugador dibuja la palabra y los demás adivinan.'},
+  {id:'who',name:'¿Quién soy?',emoji:'🕵️',desc:'Descubre tu personaje secreto con pistas.'}
 ];
-const prompts={
-majority:['¿Qué animal sería la mejor mascota?','¿Qué comida nunca falta en una fiesta?','¿Qué superpoder elegirías?','¿Qué destino elegirías para vacaciones?'],
-categories:['Animal','Comida','País','Objeto','Nombre','Profesión'],
-taboo:[['Iglesia','Biblia, pastor, culto'],['Playa','arena, mar, sol'],['Avión','volar, piloto, aeropuerto'],['Pizza','queso, tomate, comida']],
-charades:['Un gato asustado','Un futbolista celebrando','Un robot sin batería','Alguien que llega tarde','Un chef famoso'],
-who:['Un astronauta','Un pingüino','Un cantante','Un detective','Un dinosaurio'],
-memory:['¿Qué color tenía el objeto central?','¿Cuántos objetos viste?','¿Qué animal apareció?']
+
+const PROMPTS = {
+  majority:['¿Qué animal sería la mejor mascota?','¿Qué comida nunca falta en una fiesta?','¿Qué superpoder elegirías?','¿Qué destino elegirías para vacaciones?'],
+  categories:['Animal','Comida','País','Objeto','Nombre','Profesión'],
+  letters:['A','C','E','L','M','P','R','S','T'],
+  memorySets:[
+    ['🍎','🚗','⭐','🐶','🎈','🎸'],
+    ['🍕','🚀','🐱','🏆','🌵','🎧'],
+    ['🍦','⚽','🦊','💎','🔑','📷']
+  ],
+  taboo:[
+    {word:'Iglesia',forbidden:['Biblia','pastor','culto']},
+    {word:'Playa',forbidden:['arena','mar','sol']},
+    {word:'Avión',forbidden:['volar','piloto','aeropuerto']},
+    {word:'Pizza',forbidden:['queso','tomate','comida']}
+  ],
+  charades:['Un gato asustado','Un futbolista celebrando','Un robot sin batería','Alguien que llega tarde','Un chef famoso'],
+  draw:['Casa','Perro','Guitarra','Volcán','Helado','Cohete','Bicicleta','Corona'],
+  who:['Un astronauta','Un pingüino','Un cantante','Un detective','Un dinosaurio']
 };
-let ws, players=[], gameState={phase:'lobby',game:null,round:1,question:'',deadline:0,answers:[],scores:{},memoryItems:[]}, myId='p'+Math.random().toString(36).slice(2,9), myName='', isHost=mode==='host', display=mode==='display';
-function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify({...o,from:myId,name:myName}))}
-function connect(){const proto=location.protocol==='https:'?'wss':'ws';ws=new WebSocket(`${proto}://${location.host}/ws`);ws.onopen=()=>{if(isHost)send({type:'host-sync',state:gameState,players});else if(!display&&myName)send({type:'join',id:myId,name:myName});};ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}handle(m)};ws.onclose=()=>setTimeout(connect,1200)}
-function handle(m){
- if(m.type==='join'&&isHost){if(players.length<10&&!players.some(p=>p.id===m.id)){players.push({id:m.id,name:m.name,score:0});renderHost()}broadcastState()}
- if(m.type==='leave'&&isHost){players=players.filter(p=>p.id!==m.id);broadcastState()}
- if(m.type==='host-sync'&&!isHost){gameState=m.state||gameState;players=m.players||players;render()}
- if(m.type==='state'&&!isHost){gameState=m.state;players=m.players||players;render()}
- if(m.type==='answer'&&isHost){let p=players.find(x=>x.id===m.from);if(p){gameState.answers=gameState.answers||[];if(!gameState.answers.some(a=>a.id===m.from)){gameState.answers.push({id:m.from,name:p.name,text:m.text||'',data:m.data||''});if(m.correct)p.score=(p.score||0)+1;}broadcastState();}}
- if(m.type==='host-answer'&&isHost){gameState.answers=gameState.answers||[];gameState.answers.push({id:m.from,name:m.name,text:m.text||''});broadcastState()}
- if(m.type==='ping'&&m.from!==myId)send({type:'pong'});
+
+let ws = null;
+let myId = 'p' + Math.random().toString(36).slice(2, 9);
+let myName = '';
+let hostStep = 'entry'; // 'entry' | 'lobby' | 'playing'
+let selectedGameId = 'draw';
+let players = [];
+let mySubmittedRound = 0;
+let quickGoAt = 0;
+let quickTimer = null;
+let memoryTimer = null;
+let liveCanvasImg = '';
+let lastRenderedKey = '';
+
+let gameState = {
+  phase: 'lobby', // 'lobby' | 'playing' | 'results'
+  game: null,
+  round: 0,
+  question: '',
+  letter: '',
+  secretWord: '',
+  forbidden: [],
+  activePlayerId: null,
+  playerRoles: {}, // { playerId: character }
+  memoryItems: [],
+  memoryHidden: false,
+  quickGo: false,
+  answers: [],
+  drawingData: '',
+  revealed: false
+};
+
+function send(payload) {
+  if (ws && ws.readyState === 1) {
+    ws.send(JSON.stringify({ ...payload, from: myId, name: myName }));
+  }
 }
-function broadcastState(){send({type:'state',state:gameState,players})}
-function header(sub=''){return `<div class="top"><div class="brand">PARTY<span>BOX</span></div><span class="pill">${sub}</span></div>`}
-function render(){if(display)return renderDisplay();if(isHost)return renderHost();renderPlayer()}
-function renderHost(){
- app.innerHTML=header('ANFITRIÓN')+`<section class="panel"><div class="row between"><div><div class="muted">TU SALA ESTÁ ACTIVA</div><h2>Invita a todos a jugar</h2><div class="big" style="font-size:clamp(20px,4vw,38px)" id="url">${window.PartyBox?PartyBox.getLanUrl():location.origin}</div></div><button class="secondary" onclick="copyUrl()">Copiar IP</button></div><p class="hint">Todos deben estar en el mismo Wi-Fi o conectados al punto de acceso del anfitrión.</p><div class="row"><button onclick="external()">Activar pantalla externa</button><span class="pill" id="externalStatus">Pantalla externa disponible si está conectada</span></div></section>
- <section class="panel"><div class="row between"><h2>Jugadores</h2><span class="pill">${players.length}/10</span></div><div id="plist">${playerTags()}</div><div class="row" style="margin-top:12px"><input id="hostName" placeholder="Tu nombre para jugar" maxlength="18" style="max-width:240px"><button onclick="joinHost()">Entrar como jugador</button></div></section>
- <section class="panel"><h2>Elige un minijuego</h2><div class="grid">${games.map(g=>`<button class="game" onclick="selectGame('${g.id}')"><span class="emoji">${g.emoji}</span><strong>${g.name}</strong><small>${g.desc}</small></button>`).join('')}</div></section>
- <section class="panel"><div class="row between"><div><h2 id="selectedTitle">Sala lista</h2><p class="muted" id="selectedDesc">Selecciona un minijuego para preparar la partida.</p></div><button id="startBtn" onclick="startGame()" disabled>COMENZAR</button></div><div class="row"><button class="secondary" onclick="resetGame()">Volver a sala</button><button class="secondary" onclick="nextRound()">Siguiente ronda</button></div></section>
- <section class="panel"><h2>Tu mando de anfitrión</h2><div id="hostControls"><p class="muted">Cuando comience una partida, aquí aparecerán tus controles.</p></div></section>`;
+
+function connect() {
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  ws = new WebSocket(`${proto}://${location.host}/ws`);
+  ws.onopen = () => {
+    if (isHost) {
+      broadcastState();
+    } else if (!isDisplay && myName) {
+      send({ type: 'join', id: myId, name: myName });
+    }
+  };
+  ws.onmessage = e => {
+    let msg;
+    try { msg = JSON.parse(e.data); } catch { return; }
+    handleMessage(msg);
+  };
+  ws.onclose = () => setTimeout(connect, 1200);
 }
-function playerTags(){return players.map(p=>`<span class="player"><span class="dot"></span>${esc(p.name)} ${p.score?`· ${p.score} pts`:''}</span>`).join('')||'<span class="muted">Esperando jugadores...</span>'}
-let selected=null;
-function selectGame(id){selected=games.find(g=>g.id===id);$('#selectedTitle').textContent=selected.name;$('#selectedDesc').textContent=selected.desc;$('#startBtn').disabled=players.length<2;$('#startBtn').textContent='COMENZAR';}
-function joinHost(){let n=$('#hostName').value.trim();if(!n)return alert('Escribe tu nombre');if(players.length>=10)return alert('Máximo 10 jugadores');myName=n;players.push({id:myId,name:n,score:0});$('#plist').innerHTML=playerTags();broadcastState();renderHost()}
-function startGame(){if(!selected||players.length<2)return;gameState={phase:'playing',game:selected.id,round:1,question:questionFor(selected.id),deadline:Date.now()+30000,answers:[],scores:{},memoryItems:[]};if(selected.id==='memory'){gameState.memoryItems=['🍎','🚗','⭐','🐶','🎈','🎸'].sort(()=>Math.random()-.5)}broadcastState();renderHost();$('#hostControls').innerHTML=hostPlayControls()}
-function questionFor(id){let a=prompts[id]||[];return a[Math.floor(Math.random()*a.length)]||'¡Prepárate!'}
-function hostPlayControls(){let g=gameState.game;let q=gameState.question;return `<div class="center"><div class="pill">RONDA ${gameState.round}</div><h2>${games.find(x=>x.id===g)?.name}</h2><div class="big">${esc(q)}</div><p class="muted">Respuestas recibidas: ${(gameState.answers||[]).length}/${players.length}</p><div class="answer"><input id="hostAnswerText" placeholder="Tu respuesta como anfitrión"><button onclick="hostAnswer()">Enviar</button></div><div id="answers">${answerList()}</div><div class="row" style="justify-content:center"><button onclick="reveal()">Mostrar resultados</button><button class="secondary" onclick="nextRound()">Otra ronda</button></div></div>`}
-function hostAnswer(){let text=$('#hostAnswerText')?.value?.trim();if(!text)return;let p=players.find(x=>x.id===myId);if(!p)return;if((gameState.answers||[]).some(a=>a.id===myId))return;gameState.answers=gameState.answers||[];gameState.answers.push({id:myId,name:myName,text});broadcastState();$('#hostControls').innerHTML=hostPlayControls()}
-function answerList(){return (gameState.answers||[]).map(a=>`<div class="scoreline"><b>${esc(a.name)}</b><span>${esc(a.text||'Dibujo enviado')}</span></div>`).join('')||'<p class="muted">Aún no hay respuestas.</p>'}
-function reveal(){let a=gameState.answers||[];if(gameState.game==='majority'&&a.length){let counts={};a.forEach(x=>counts[x.text]=(counts[x.text]||0)+1);let best=Object.keys(counts).sort((x,y)=>counts[y]-counts[x])[0];a.forEach(x=>{if(x.text===best){let p=players.find(p=>p.id===x.id);if(p)p.score+=2}})}broadcastState();$('#hostControls').innerHTML=hostPlayControls()+`<h2>Clasificación</h2>${players.slice().sort((a,b)=>b.score-a.score).map(p=>`<div class="scoreline">${esc(p.name)}<b>${p.score} pts</b></div>`).join('')}`}
-function nextRound(){if(!gameState.game)return;gameState.round++;gameState.question=questionFor(gameState.game);gameState.answers=[];gameState.deadline=Date.now()+30000;broadcastState();renderHost();$('#hostControls').innerHTML=hostPlayControls()}
-function resetGame(){gameState={phase:'lobby',game:null,round:1,question:'',answers:[]};broadcastState();renderHost()}
-function renderPlayer(){
- app.innerHTML=header('JUGADOR')+`<section class="panel" id="joinPanel"><h1>¡A jugar!</h1><p class="muted">Escribe tu nombre para entrar a la sala.</p><input id="nameInput" maxlength="18" placeholder="Tu nombre"><button class="wide" style="margin-top:12px" onclick="joinPlayer()">ENTRAR A LA SALA</button><p class="hint">Conéctate al mismo Wi-Fi que el anfitrión.</p></section><section class="panel hidden" id="playerGame"></section>`;
+
+function normalizeText(s) {
+  return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
 }
-function joinPlayer(){let n=$('#nameInput').value.trim();if(!n)return;myName=n;send({type:'join',id:myId,name:n});$('#joinPanel').classList.add('hidden');$('#playerGame').classList.remove('hidden');renderPlayerGame()}
-function renderPlayerGame(){
- let box=$('#playerGame');if(!box)return;
- if(gameState.phase!=='playing'){box.innerHTML='<h2>Estás dentro de PartyBox</h2><p class="muted">Espera a que el anfitrión elija un juego.</p>'+playerTags();return}
- let g=gameState.game,q=gameState.question;
- let content='';
- if(g==='categories')content=`<p>Letra: <b style="font-size:34px">M</b></p><input id="answerText" placeholder="Escribe una respuesta de la categoría">`;
- else if(g==='quick')content=`<p>Espera la señal y toca el botón cuando cambie.</p><button id="reactBtn" class="wide" style="padding:30px" onclick="react()">ESPERA...</button>`;
- else if(g==='memory')content=`<p>Memoriza estos objetos:</p><div class="big">${(gameState.memoryItems||[]).join(' ')}</div><input id="answerText" placeholder="¿Qué recuerdas?">`;
- else if(g==='draw')content=`<p>Dibuja: <b>${esc(q)}</b></p><canvas id="pad" width="700" height="400"></canvas><button class="wide" onclick="submitDrawing()">Enviar dibujo</button>`;
- else if(g==='charades'||g==='taboo'||g==='who')content=`<div class="big">${esc(q)}</div><p class="muted">${g==='charades'?'Representa la palabra para que tu equipo adivine.':g==='taboo'?'Describe sin decir la palabra ni las pistas prohibidas.':'Los demás deben adivinar quién eres.'}</p><input id="answerText" placeholder="Escribe tu respuesta o resultado">`;
- else content=`<div class="big">${esc(q)}</div><input id="answerText" placeholder="Tu respuesta">`;
- box.innerHTML=`<div class="row between"><span class="pill">RONDA ${gameState.round}</span><span class="pill">${esc(myName)}</span></div><h1>${games.find(x=>x.id===g)?.name||'Minijuego'}</h1>${content}<button class="wide" style="margin-top:12px" onclick="submitAnswer()">ENVIAR RESPUESTA</button><p class="hint" id="sentMsg"></p>`;
- if(g==='quick'){let b=$('#reactBtn');setTimeout(()=>{if(b){b.textContent='¡AHORA!';b.style.background='linear-gradient(135deg,#059669,#34d399)';b.dataset.go='1'}},1500+Math.random()*3000)}
- if(g==='draw')setupCanvas();
+
+function handleMessage(m) {
+  if (m.type === 'join' && isHost) {
+    if (players.length >= MAX_PLAYERS) return;
+    if (!players.some(p => p.id === m.id)) {
+      players.push({ id: m.id, name: String(m.name || '').slice(0, 18), score: 0 });
+      broadcastState();
+      render();
+    }
+    return;
+  }
+
+  if (m.type === 'leave' && isHost) {
+    players = players.filter(p => p.id !== m.from);
+    broadcastState();
+    render();
+    return;
+  }
+
+  if (m.type === 'state' && !isHost) {
+    const prevRound = gameState.round;
+    const prevGame = gameState.game;
+    gameState = m.state || gameState;
+    players = Array.isArray(m.players) ? m.players : [];
+    if (gameState.drawingData) liveCanvasImg = gameState.drawingData;
+    if (gameState.round !== prevRound || gameState.game !== prevGame || gameState.phase === 'lobby') {
+      mySubmittedRound = 0;
+    }
+    render();
+    return;
+  }
+
+  if (m.type === 'draw-stroke') {
+    if (isDisplay || isHost) {
+      if (m.data) liveCanvasImg = m.data;
+      drawLiveOnScreen(m.data);
+    }
+    return;
+  }
+
+  if (m.type === 'answer' && isHost) {
+    const p = players.find(x => x.id === m.from);
+    if (!p) return;
+    if (gameState.answers.some(a => a.id === m.from)) return;
+
+    const text = String(m.text || '').trim().slice(0, 80);
+    let correct = false;
+    let pts = 0;
+
+    if (gameState.game === 'draw') {
+      if (m.from === gameState.activePlayerId) return;
+      correct = normalizeText(text) === normalizeText(gameState.secretWord);
+      if (correct) {
+        pts = 3;
+        const drawer = players.find(x => x.id === gameState.activePlayerId);
+        if (drawer) drawer.score = (drawer.score || 0) + 1;
+      }
+    } else if (gameState.game === 'quick') {
+      const ms = Number(m.reactionMs || 0);
+      if (gameState.quickGo && ms > 0) {
+        correct = true;
+        const already = gameState.answers.filter(a => a.correct).length;
+        pts = already === 0 ? 3 : already === 1 ? 2 : 1;
+      }
+    } else if (gameState.game === 'categories') {
+      const expected = normalizeText(gameState.letter);
+      correct = text.length > 1 && normalizeText(text[0]) === expected;
+      if (correct) pts = 2;
+    } else if (gameState.game === 'memory') {
+      const expected = (gameState.memoryItems || []).map(normalizeText);
+      const tokens = normalizeText(text).split(/[\s,]+/).filter(Boolean);
+      const hits = tokens.filter(t => expected.includes(t)).length;
+      correct = hits > 0;
+      pts = hits;
+    } else if (gameState.game === 'taboo' || gameState.game === 'charades' || gameState.game === 'who') {
+      if (m.from === gameState.activePlayerId) return;
+      correct = normalizeText(text) === normalizeText(gameState.secretWord);
+      if (correct) {
+        pts = 3;
+        const actor = players.find(x => x.id === gameState.activePlayerId);
+        if (actor) actor.score = (actor.score || 0) + 2;
+      }
+    }
+
+    p.score = (p.score || 0) + pts;
+    gameState.answers.push({
+      id: m.from,
+      name: p.name,
+      text: gameState.game === 'draw' && correct ? '¡Adivinó la palabra!' : text,
+      correct,
+      pts,
+      reactionMs: m.reactionMs || null
+    });
+
+    broadcastState();
+    render();
+  }
 }
-function submitAnswer(){let text=$('#answerText')?.value?.trim();if(!text)return;send({type:'answer',text});$('#sentMsg').textContent='Respuesta enviada. ¡Suerte!'}
-function react(){let b=$('#reactBtn');if(!b)return;let t=b.dataset.go==='1'?'¡Buen reflejo!':'¡Te adelantaste!';send({type:'answer',text:t});b.disabled=true;b.textContent=t}
-function setupCanvas(){let c=$('#pad');if(!c)return;let ctx=c.getContext('2d');ctx.lineWidth=5;ctx.lineCap='round';let down=false;c.onpointerdown=e=>{down=true;ctx.beginPath();ctx.moveTo(e.offsetX*c.width/c.clientWidth,e.offsetY*c.height/c.clientHeight)};c.onpointermove=e=>{if(!down)return;ctx.lineTo(e.offsetX*c.width/c.clientWidth,e.offsetY*c.height/c.clientHeight);ctx.stroke()};c.onpointerup=()=>down=false;c.onpointerleave=()=>down=false}
-function submitDrawing(){let c=$('#pad');if(!c)return;send({type:'answer',text:'Dibujo enviado',data:c.toDataURL('image/jpeg',.55)});$('#sentMsg').textContent='Dibujo enviado.'}
-function renderDisplay(){
- document.body.classList.add('display');
- app.innerHTML=header('PANTALLA PRINCIPAL')+`<section class="panel center" id="screen"><div class="muted">PARTYBOX</div><h1>¡Que comience la diversión!</h1><div class="grid">${players.map(p=>`<div class="game"><div class="emoji">🎮</div><strong>${esc(p.name)}</strong><small>${p.score||0} puntos</small></div>`).join('')}</div><p class="muted">Esperando al anfitrión...</p></section>`;
+
+function broadcastState() {
+  if (!isHost) return;
+  send({ type: 'state', state: gameState, players });
 }
-function render(){if(display){if(!$('#screen')){renderDisplay();return}let s=$('#screen');if(gameState.phase==='playing'){s.innerHTML=`<div class="pill">RONDA ${gameState.round}</div><h1>${games.find(x=>x.id===gameState.game)?.name||'PARTYBOX'}</h1><div class="big">${esc(gameState.question)}</div><div class="grid">${players.map(p=>`<div class="game"><strong>${esc(p.name)}</strong><small>${p.score||0} puntos</small></div>`).join('')}</div><h2>${(gameState.answers||[]).length} respuestas recibidas</h2>`}else{s.innerHTML=`<h1>¡Que comience la diversión!</h1><div class="grid">${players.map(p=>`<div class="game"><div class="emoji">🎮</div><strong>${esc(p.name)}</strong><small>${p.score||0} puntos</small></div>`).join('')}</div><p class="muted">Esperando al anfitrión...</p>`}return}
- if(isHost){if(!$('#plist')){renderHost();return}$('#plist').innerHTML=playerTags();if(gameState.phase==='playing'&&$('#hostControls'))$('#hostControls').innerHTML=hostPlayControls();return}
- if(!myName){renderPlayer();return}renderPlayerGame();
+
+function header(sub = '') {
+  return `<div class="top"><div class="brand">PARTY<span>BOX</span></div><span class="pill">${sub}</span></div>`;
 }
-function copyUrl(){let u=window.PartyBox?PartyBox.getLanUrl():location.origin;navigator.clipboard?.writeText(u);alert('Dirección: '+u)}
-function external(){if(window.PartyBox){PartyBox.activateExternal();$('#externalStatus').textContent=PartyBox.hasExternal()?'Pantalla externa detectada':'Busca una pantalla compatible en Android';}}
-function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-connect();render();
-window.addEventListener('beforeunload',()=>send({type:'leave',id:myId}));
-</script></body></html>
+
+function playerTags() {
+  if (!players.length) return '<span class="muted">Esperando jugadores...</span>';
+  return players.map(p => `<span class="player"><span class="dot"></span>${esc(p.name)} · ${p.score || 0} pts</span>`).join('');
+}
+
+function render() {
+  if (isDisplay) return renderDisplay();
+  if (isHost) return renderHost();
+  return renderPlayer();
+}
+
+/* ================= ANFITRIÓN ================= */
+function enterHost() {
+  const input = $('#hostEntryName');
+  const n = (input ? input.value : '').trim().slice(0, 18);
+  if (!n) return alert('Escribe tu nombre para entrar.');
+  if (players.length >= MAX_PLAYERS) return alert(`Máximo ${MAX_PLAYERS} jugadores.`);
+  myName = n;
+  if (!players.some(p => p.id === myId)) {
+    players.push({ id: myId, name: myName, score: 0 });
+  }
+  hostStep = 'lobby';
+  broadcastState();
+  render();
+}
+
+function selectGame(id) {
+  selectedGameId = id;
+  render();
+}
+
+function buildRoundState(gameId, roundNum) {
+  clearTimers();
+  liveCanvasImg = '';
+  const activePlayer = players[roundNum % players.length] || players[0];
+  const base = {
+    phase: 'playing',
+    game: gameId,
+    round: roundNum,
+    question: '',
+    letter: '',
+    secretWord: '',
+    forbidden: [],
+    activePlayerId: activePlayer ? activePlayer.id : null,
+    playerRoles: {},
+    memoryItems: [],
+    memoryHidden: false,
+    quickGo: false,
+    answers: [],
+    drawingData: '',
+    revealed: false
+  };
+
+  if (gameId === 'majority') {
+    const list = PROMPTS.majority;
+    base.question = list[(roundNum - 1) % list.length];
+  } else if (gameId === 'quick') {
+    base.question = 'Espera la señal verde en la pantalla';
+    scheduleQuickSignal();
+  } else if (gameId === 'categories') {
+    base.question = PROMPTS.categories[Math.floor(Math.random() * PROMPTS.categories.length)];
+    base.letter = PROMPTS.letters[Math.floor(Math.random() * PROMPTS.letters.length)];
+  } else if (gameId === 'memory') {
+    const set = PROMPTS.memorySets[(roundNum - 1) % PROMPTS.memorySets.length];
+    base.memoryItems = [...set];
+    base.question = 'Memoriza los objetos';
+    scheduleMemoryHide();
+  } else if (gameId === 'taboo') {
+    const item = PROMPTS.taboo[Math.floor(Math.random() * PROMPTS.taboo.length)];
+    base.secretWord = item.word;
+    base.forbidden = item.forbidden;
+    base.question = `Turno de ${activePlayer?.name || 'jugador'}`;
+  } else if (gameId === 'charades') {
+    base.secretWord = PROMPTS.charades[Math.floor(Math.random() * PROMPTS.charades.length)];
+    base.question = `Actúa: ${activePlayer?.name || 'jugador'}`;
+  } else if (gameId === 'draw') {
+    base.secretWord = PROMPTS.draw[Math.floor(Math.random() * PROMPTS.draw.length)];
+    base.question = `Dibuja: ${activePlayer?.name || 'jugador'}`;
+  } else if (gameId === 'who') {
+    const pool = [...PROMPTS.who].sort(() => Math.random() - 0.5);
+    players.forEach((p, idx) => {
+      base.playerRoles[p.id] = pool[idx % pool.length];
+    });
+    base.question = 'Descubre tu personaje secreto';
+  }
+
+  return base;
+}
+
+function clearTimers() {
+  if (quickTimer) { clearTimeout(quickTimer); quickTimer = null; }
+  if (memoryTimer) { clearTimeout(memoryTimer); memoryTimer = null; }
+}
+
+function scheduleQuickSignal() {
+  quickGoAt = 0;
+  quickTimer = setTimeout(() => {
+    if (!isHost || gameState.phase !== 'playing' || gameState.game !== 'quick') return;
+    gameState.quickGo = true;
+    quickGoAt = Date.now();
+    broadcastState();
+    render();
+  }, 1800 + Math.random() * 2600);
+}
+
+function scheduleMemoryHide() {
+  memoryTimer = setTimeout(() => {
+    if (!isHost || gameState.phase !== 'playing' || gameState.game !== 'memory') return;
+    gameState.memoryHidden = true;
+    broadcastState();
+    render();
+  }, 5500);
+}
+
+function startMatch() {
+  if (players.length < 2) return alert('Se necesitan al menos 2 jugadores.');
+  gameState = buildRoundState(selectedGameId, 1);
+  hostStep = 'playing';
+  broadcastState();
+  render();
+}
+
+function nextRound() {
+  if (!gameState.game) return;
+  gameState = buildRoundState(gameState.game, (gameState.round || 0) + 1);
+  broadcastState();
+  render();
+}
+
+function revealResults() {
+  if (gameState.game === 'majority' && !gameState.revealed) {
+    const counts = {};
+    gameState.answers.forEach(a => {
+      const k = normalizeText(a.text);
+      if (k) counts[k] = (counts[k] || 0) + 1;
+    });
+    let best = '';
+    let maxC = 0;
+    Object.entries(counts).forEach(([k, v]) => {
+      if (v > maxC) { maxC = v; best = k; }
+    });
+    if (best && maxC > 0) {
+      gameState.answers.forEach(a => {
+        if (normalizeText(a.text) === best) {
+          a.correct = true;
+          a.pts = 2;
+          const p = players.find(x => x.id === a.id);
+          if (p) p.score = (p.score || 0) + 2;
+        }
+      });
+    }
+  }
+  gameState.revealed = true;
+  gameState.phase = 'results';
+  broadcastState();
+  render();
+}
+
+function backToLobby() {
+  clearTimers();
+  liveCanvasImg = '';
+  gameState = {
+    phase: 'lobby',
+    game: null,
+    round: 0,
+    question: '',
+    letter: '',
+    secretWord: '',
+    forbidden: [],
+    activePlayerId: null,
+    playerRoles: {},
+    memoryItems: [],
+    memoryHidden: false,
+    quickGo: false,
+    answers: [],
+    drawingData: '',
+    revealed: false
+  };
+  hostStep = 'lobby';
+  broadcastState();
+  render();
+}
+
+function renderHost() {
+  // Paso 1: Solo nombre y entrar
+  if (hostStep === 'entry') {
+    app.innerHTML = header('ANFITRIÓN') + `
+      <section class="panel" style="max-width:480px;margin:48px auto">
+        <h1>PartyBox</h1>
+        <p class="muted">Escribe tu nombre para entrar.</p>
+        <input id="hostEntryName" maxlength="18" placeholder="Tu nombre" value="${esc(myName)}">
+        <button class="wide" style="margin-top:14px" onclick="enterHost()">ENTRAR</button>
+      </section>`;
+    return;
+  }
+
+  // Paso 2: IP, pantalla externa, elegir juego y comenzar
+  if (hostStep === 'lobby') {
+    const lanUrl = window.PartyBox ? PartyBox.getLanUrl() : location.origin;
+    const selected = GAMES.find(g => g.id === selectedGameId) || GAMES[0];
+    app.innerHTML = header('SALA') + `
+      <section class="panel">
+        <div class="row between">
+          <div>
+            <div class="muted">IP DE LA SALA</div>
+            <div class="big" style="font-size:clamp(22px,4vw,36px)">${esc(lanUrl)}</div>
+          </div>
+          <button class="secondary" onclick="copyUrl()">Copiar IP</button>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button onclick="external()">Pantalla externa</button>
+          <span class="pill" id="externalStatus">${window.PartyBox && PartyBox.hasExternal() ? 'Pantalla externa activa' : 'Sin pantalla externa detectada'}</span>
+          <span class="pill">${players.length}/${MAX_PLAYERS} jugadores</span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Elige el minijuego</h2>
+        <div class="grid">
+          ${GAMES.map(g => `
+            <button class="game ${g.id === selectedGameId ? 'active' : ''}" onclick="selectGame('${g.id}')">
+              <span class="emoji">${g.emoji}</span>
+              <strong>${g.name}</strong>
+              <small>${g.desc}</small>
+            </button>
+          `).join('')}
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="row between">
+          <div>
+            <strong>${selected.emoji} ${selected.name}</strong>
+            <div class="hint">${players.length < 2 ? 'Espera al menos 2 jugadores en la sala.' : 'Listo para iniciar.'}</div>
+          </div>
+          <button class="success" onclick="startMatch()" ${players.length < 2 ? 'disabled' : ''}>COMENZAR PARTIDA</button>
+        </div>
+      </section>`;
+    return;
+  }
+
+  // Paso 3: Interfaz limpia de partida
+  const g = GAMES.find(x => x.id === gameState.game);
+  app.innerHTML = header(`RONDA ${gameState.round}`) + `
+    <section class="panel center">
+      <div class="muted">${g ? `${g.emoji} ${g.name}` : 'PARTIDA'}</div>
+      <div class="big">${esc(gameState.question || 'En juego')}</div>
+      <p class="muted">Respuestas: ${gameState.answers.length}/${players.length}</p>
+      ${gameState.game === 'draw' ? `<div class="stage-box"><canvas id="hostCanvas" width="700" height="430"></canvas></div>` : ''}
+      <div class="row" style="justify-content:center;margin-top:14px">
+        <button onclick="revealResults()">Mostrar resultados</button>
+        <button class="secondary" onclick="nextRound()">Siguiente ronda</button>
+        <button class="secondary" onclick="backToLobby()">Volver a sala</button>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>Marcador</h2>
+      ${players.slice().sort((a,b) => (b.score||0) - (a.score||0)).map(p => `
+        <div class="scoreline"><span>${esc(p.name)}</span><b>${p.score || 0} pts</b></div>
+      `).join('')}
+    </section>`;
+  if (gameState.game === 'draw') drawLiveOnScreen(liveCanvasImg);
+}
+
+/* ================= JUGADOR (CELULAR) ================= */
+function renderPlayer() {
+  if (!myName) {
+    app.innerHTML = header('JUGADOR') + `
+      <section class="panel" style="max-width:460px;margin:48px auto">
+        <h1>¡A jugar!</h1>
+        <p class="muted">Escribe tu nombre para entrar.</p>
+        <input id="nameInput" maxlength="18" placeholder="Tu nombre">
+        <button class="wide" style="margin-top:12px" onclick="joinPlayer()">ENTRAR</button>
+      </section>`;
+    return;
+  }
+
+  if (gameState.phase === 'lobby' || !gameState.game) {
+    app.innerHTML = header(esc(myName)) + `
+      <section class="panel center">
+        <h2>Sala de espera</h2>
+        <p class="muted">Espera a que el anfitrión inicie la partida.</p>
+        <div>${playerTags()}</div>
+      </section>`;
+    return;
+  }
+
+  const g = GAMES.find(x => x.id === gameState.game);
+  const isDrawer = gameState.activePlayerId === myId;
+  const alreadySent = mySubmittedRound === gameState.round || gameState.answers.some(a => a.id === myId);
+
+  let bodyHtml = '';
+
+  if (gameState.game === 'draw') {
+    if (isDrawer) {
+      bodyHtml = `
+        <div class="secret-word center">
+          <div class="muted">TU PALABRA</div>
+          <div class="big" style="font-size:34px">${esc(gameState.secretWord)}</div>
+        </div>
+        <canvas id="pad" width="700" height="430"></canvas>
+        <div class="row" style="margin-top:10px">
+          <button class="secondary" style="flex:1" onclick="clearPad()">Limpiar</button>
+          <button class="success" style="flex:1" onclick="submitDrawing()">Enviar dibujo</button>
+        </div>`;
+    } else {
+      bodyHtml = `
+        <p class="muted">Adivina lo que está dibujando el jugador activo.</p>
+        ${alreadySent ? '<p class="badge-ok">¡Respuesta enviada!</p>' : `
+          <div class="answer">
+            <input id="answerText" placeholder="Escribe tu adivinanza">
+            <button onclick="submitAnswer()">Enviar</button>
+          </div>`}`;
+    }
+  } else if (gameState.game === 'quick') {
+    bodyHtml = alreadySent
+      ? '<p class="badge-ok center">¡Reacción registrada!</p>'
+      : `<button id="reactBtn" class="wide signal-box ${gameState.quickGo ? 'go' : ''}" onclick="reactQuick()">${gameState.quickGo ? '¡TOCA YA!' : 'ESPERA...'}</button>`;
+  } else if (gameState.game === 'categories') {
+    bodyHtml = `
+      <div class="center"><div class="muted">CATEGORÍA: ${esc(gameState.question)}</div><div class="big">Letra ${esc(gameState.letter)}</div></div>
+      ${alreadySent ? '<p class="badge-ok">Respuesta enviada.</p>' : `
+        <div class="answer"><input id="answerText" placeholder="Escribe una palabra"><button onclick="submitAnswer()">Enviar</button></div>`}`;
+  } else if (gameState.game === 'memory') {
+    bodyHtml = alreadySent
+      ? '<p class="badge-ok">Respuesta enviada.</p>'
+      : `<div class="answer"><input id="answerText" placeholder="Escribe los objetos que recuerdas"><button onclick="submitAnswer()">Enviar</button></div>`;
+  } else if (gameState.game === 'taboo') {
+    if (isDrawer) {
+      bodyHtml = `
+        <div class="secret-word center">
+          <div class="muted">PALABRA A DESCRIBIR</div>
+          <div class="big" style="font-size:32px">${esc(gameState.secretWord)}</div>
+          <p class="muted">Prohibidas: ${gameState.forbidden.map(esc).join(', ')}</p>
+        </div>`;
+    } else {
+      bodyHtml = alreadySent ? '<p class="badge-ok">Adivinanza enviada.</p>' : `
+        <div class="answer"><input id="answerText" placeholder="Adivina la palabra"><button onclick="submitAnswer()">Enviar</button></div>`;
+    }
+  } else if (gameState.game === 'charades') {
+    if (isDrawer) {
+      bodyHtml = `
+        <div class="secret-word center">
+          <div class="muted">TU MÍMICA</div>
+          <div class="big" style="font-size:32px">${esc(gameState.secretWord)}</div>
+        </div>`;
+    } else {
+      bodyHtml = alreadySent ? '<p class="badge-ok">Adivinanza enviada.</p>' : `
+        <div class="answer"><input id="answerText" placeholder="Adivina la mímica"><button onclick="submitAnswer()">Enviar</button></div>`;
+    }
+  } else if (gameState.game === 'who') {
+    const role = gameState.playerRoles[myId] || 'Misterio';
+    bodyHtml = `
+      <div class="secret-word center">
+        <div class="muted">TU PERSONAJE</div>
+        <div class="big" style="font-size:30px">${esc(role)}</div>
+      </div>
+      ${alreadySent ? '<p class="badge-ok">Respuesta enviada.</p>' : `
+        <div class="answer"><input id="answerText" placeholder="¿Quién crees que eres?"><button onclick="submitAnswer()">Enviar</button></div>`}`;
+  } else {
+    bodyHtml = alreadySent ? '<p class="badge-ok">Respuesta enviada.</p>' : `
+      <div class="answer"><input id="answerText" placeholder="Escribe tu respuesta"><button onclick="submitAnswer()">Enviar</button></div>`;
+  }
+
+  app.innerHTML = header(esc(myName)) + `
+    <section class="panel">
+      <div class="row between"><span class="pill">RONDA ${gameState.round}</span><span class="pill">${g ? g.name : ''}</span></div>
+      <h2>${esc(gameState.question)}</h2>
+      ${bodyHtml}
+      ${gameState.phase === 'results' ? `
+        <h3 style="margin-top:18px">Resultados</h3>
+        ${gameState.answers.map(a => `<div class="scoreline"><span>${esc(a.name)}</span><b>${esc(a.text)} (+${a.pts || 0})</b></div>`).join('')}
+      ` : ''}
+    </section>`;
+
+  if (gameState.game === 'draw' && isDrawer) setupPad();
+}
+
+function joinPlayer() {
+  const n = ($('#nameInput')?.value || '').trim().slice(0, 18);
+  if (!n) return alert('Escribe tu nombre.');
+  myName = n;
+  send({ type: 'join', id: myId, name: myName });
+  render();
+}
+
+function submitAnswer() {
+  const text = ($('#answerText')?.value || '').trim();
+  if (!text) return;
+  mySubmittedRound = gameState.round;
+  send({ type: 'answer', text });
+  render();
+}
+
+function reactQuick() {
+  const reactionMs = gameState.quickGo && quickGoAt ? (Date.now() - quickGoAt) : 0;
+  mySubmittedRound = gameState.round;
+  send({ type: 'answer', text: gameState.quickGo ? `${reactionMs} ms` : '¡Muy pronto!', reactionMs });
+  render();
+}
+
+function setupPad() {
+  const c = $('#pad');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  ctx.lineWidth = 6;
+  ctx.lineCap = 'round';
+  ctx.strokeStyle = '#0f172a';
+  let down = false;
+  let lastSend = 0;
+
+  const pos = e => {
+    const r = c.getBoundingClientRect();
+    return {
+      x: (e.clientX - r.left) * (c.width / r.width),
+      y: (e.clientY - r.top) * (c.height / r.height)
+    };
+  };
+
+  c.onpointerdown = e => {
+    down = true;
+    const p = pos(e);
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+  };
+  c.onpointermove = e => {
+    if (!down) return;
+    const p = pos(e);
+    ctx.lineTo(p.x, p.y);
+    ctx.stroke();
+    const now = Date.now();
+    if (now - lastSend > 80) {
+      lastSend = now;
+      send({ type: 'draw-stroke', data: c.toDataURL('image/jpeg', 0.5) });
+    }
+  };
+  const stop = () => {
+    if (!down) return;
+    down = false;
+    send({ type: 'draw-stroke', data: c.toDataURL('image/jpeg', 0.55) });
+  };
+  c.onpointerup = stop;
+  c.onpointerleave = stop;
+}
+
+function clearPad() {
+  const c = $('#pad');
+  if (!c) return;
+  c.getContext('2d').clearRect(0, 0, c.width, c.height);
+  send({ type: 'draw-stroke', data: '' });
+}
+
+function submitDrawing() {
+  const c = $('#pad');
+  if (!c) return;
+  mySubmittedRound = gameState.round;
+  send({ type: 'draw-stroke', data: c.toDataURL('image/jpeg', 0.65) });
+  render();
+}
+
+function drawLiveOnScreen(dataUrl) {
+  const c = $('#hostCanvas') || $('#displayCanvas');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0, 0, c.width, c.height);
+  if (!dataUrl) return;
+  const img = new Image();
+  img.onload = () => ctx.drawImage(img, 0, 0, c.width, c.height);
+  img.src = dataUrl;
+}
+
+/* ================= PANTALLA EXTERNA ================= */
+function renderDisplay() {
+  document.body.classList.add('display');
+  const g = GAMES.find(x => x.id === gameState.game);
+
+  if (gameState.phase === 'lobby' || !gameState.game) {
+    app.innerHTML = header('SALA') + `
+      <section class="panel center">
+        <h1>PARTYBOX</h1>
+        <p class="muted">Jugadores conectados: ${players.length}/${MAX_PLAYERS}</p>
+        <div class="grid">
+          ${players.map(p => `<div class="game"><div class="emoji">🎮</div><strong>${esc(p.name)}</strong><small>${p.score || 0} pts</small></div>`).join('')}
+        </div>
+      </section>`;
+    return;
+  }
+
+  let stageHtml = `<div class="big">${esc(gameState.question)}</div>`;
+  if (gameState.game === 'categories') {
+    stageHtml = `<div class="muted">${esc(gameState.question)}</div><div class="big">LETRA: ${esc(gameState.letter)}</div>`;
+  } else if (gameState.game === 'memory') {
+    stageHtml = gameState.memoryHidden
+      ? `<div class="big">¡ESCRIBE LO QUE RECORDASTE!</div>`
+      : `<div class="memory-strip">${(gameState.memoryItems || []).map(x => `<span>${x}</span>`).join('')}</div>`;
+  } else if (gameState.game === 'quick') {
+    stageHtml = `<div class="signal-box ${gameState.quickGo ? 'go' : ''}">${gameState.quickGo ? '¡YA!' : 'ESPERA...'}</div>`;
+  } else if (gameState.game === 'draw') {
+    stageHtml = `<div class="muted">${esc(gameState.question)}</div><canvas id="displayCanvas" width="900" height="540"></canvas>`;
+  }
+
+  app.innerHTML = header(`RONDA ${gameState.round}`) + `
+    <section class="panel center">
+      <div class="muted">${g ? `${g.emoji} ${g.name}` : ''}</div>
+      ${stageHtml}
+      ${gameState.phase === 'results' ? `
+        <div class="panel" style="text-align:left;max-width:720px;margin:20px auto 0">
+          <h2>Clasificación</h2>
+          ${players.slice().sort((a,b) => (b.score||0) - (a.score||0)).map(p => `<div class="scoreline"><span>${esc(p.name)}</span><b>${p.score || 0} pts</b></div>`).join('')}
+        </div>
+      ` : ''}
+    </section>`;
+
+  if (gameState.game === 'draw') drawLiveOnScreen(liveCanvasImg);
+}
+
+function copyUrl() {
+  const u = window.PartyBox ? PartyBox.getLanUrl() : location.origin;
+  navigator.clipboard?.writeText(u);
+  alert('Dirección: ' + u);
+}
+
+function external() {
+  if (window.PartyBox) {
+    PartyBox.activateExternal();
+    const el = $('#externalStatus');
+    if (el) el.textContent = PartyBox.hasExternal() ? 'Pantalla externa activa' : 'Sin pantalla externa detectada';
+  }
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+connect();
+render();
+window.addEventListener('beforeunload', () => send({ type: 'leave', id: myId }));
+</script>
+</body>
+</html>
