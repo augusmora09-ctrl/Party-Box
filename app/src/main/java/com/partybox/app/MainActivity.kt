@@ -1,4 +1,3 @@
-
 package com.partybox.app
 
 import android.app.Activity
@@ -6,31 +5,30 @@ import android.app.Presentation
 import android.content.Context
 import android.hardware.display.DisplayManager
 import android.os.Bundle
+import android.view.Display
+import android.view.WindowManager
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.view.Display
-import android.view.WindowManager
 
-import io.ktor.server.engine.embeddedServer
-import io.ktor.server.engine.EmbeddedServer
-import io.ktor.server.cio.CIO
+import io.ktor.http.ContentType
 import io.ktor.server.application.*
-import io.ktor.server.routing.*
+import io.ktor.server.cio.CIO
+import io.ktor.server.engine.EmbeddedServer
+import io.ktor.server.engine.embeddedServer
 import io.ktor.server.response.*
+import io.ktor.server.routing.*
 import io.ktor.server.websocket.*
 import io.ktor.websocket.*
-import io.ktor.http.ContentType
 
-import java.net.NetworkInterface
 import java.net.Inet4Address
+import java.net.NetworkInterface
 import java.util.Collections
 import java.util.concurrent.CopyOnWriteArraySet
 
 class MainActivity : Activity() {
 
-    // CORRECCIÓN: ahora usamos EmbeddedServer.
     private var server: EmbeddedServer<*, *>? = null
 
     private lateinit var displayManager: DisplayManager
@@ -38,20 +36,21 @@ class MainActivity : Activity() {
     private lateinit var mainWebView: WebView
 
     private val displayListener = object : DisplayManager.DisplayListener {
-
         override fun onDisplayAdded(displayId: Int) {
-            refreshExternalDisplay()
+            runOnUiThread { refreshExternalDisplay() }
         }
 
         override fun onDisplayRemoved(displayId: Int) {
-            if (externalPresentation?.display?.displayId == displayId) {
-                externalPresentation?.dismiss()
-                externalPresentation = null
+            runOnUiThread {
+                if (externalPresentation?.display?.displayId == displayId) {
+                    externalPresentation?.dismiss()
+                    externalPresentation = null
+                }
             }
         }
 
         override fun onDisplayChanged(displayId: Int) {
-            refreshExternalDisplay()
+            runOnUiThread { refreshExternalDisplay() }
         }
     }
 
@@ -60,13 +59,10 @@ class MainActivity : Activity() {
 
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
-        displayManager =
-            getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
-
+        displayManager = getSystemService(Context.DISPLAY_SERVICE) as DisplayManager
         displayManager.registerDisplayListener(displayListener, null)
 
         mainWebView = createWebView()
-
         setContentView(mainWebView)
 
         startLanServer()
@@ -78,7 +74,6 @@ class MainActivity : Activity() {
 
     private fun createWebView(): WebView {
         return WebView(this).apply {
-
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.allowFileAccess = false
@@ -92,43 +87,29 @@ class MainActivity : Activity() {
     }
 
     private fun startLanServer() {
-
         val peers = CopyOnWriteArraySet<DefaultWebSocketServerSession>()
 
-        val pageBytes = assets.open("index.html").use {
-            it.readBytes()
-        }
+        val pageBytes = assets.open("index.html").use { it.readBytes() }
 
         server = embeddedServer(
             CIO,
             host = "0.0.0.0",
             port = 8080
         ) {
-
             install(WebSockets)
 
             routing {
-
                 get("/") {
-                    call.respondBytes(
-                        pageBytes,
-                        ContentType.Text.Html
-                    )
+                    call.respondBytes(pageBytes, ContentType.Text.Html)
                 }
 
                 webSocket("/ws") {
-
                     peers.add(this)
-
                     try {
                         for (frame in incoming) {
-
                             if (frame is Frame.Text) {
-
                                 val message = frame.readText()
-
                                 peers.forEach { peer ->
-
                                     if (peer != this) {
                                         try {
                                             peer.send(Frame.Text(message))
@@ -136,14 +117,8 @@ class MainActivity : Activity() {
                                         }
                                     }
                                 }
-
-                                try {
-                                    send(Frame.Text(message))
-                                } catch (_: Exception) {
-                                }
                             }
                         }
-
                     } finally {
                         peers.remove(this)
                     }
@@ -153,7 +128,6 @@ class MainActivity : Activity() {
                     call.respondText("PartyBox OK")
                 }
             }
-
         }.start(wait = false)
     }
 
@@ -173,45 +147,34 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun hasExternal(): Boolean {
-            return displayManager.displays.any {
-                it.displayId != Display.DEFAULT_DISPLAY &&
-                (it.flags and Display.FLAG_PRESENTATION) != 0
-            }
+            return findExternalDisplay() != null
+        }
+    }
+
+    private fun findExternalDisplay(): Display? {
+        return displayManager.displays.firstOrNull { display ->
+            display.displayId != Display.DEFAULT_DISPLAY &&
+                (display.state == Display.STATE_ON || display.state == Display.STATE_UNKNOWN)
         }
     }
 
     private fun getLanIp(): String {
-
         try {
-
-            val interfaces =
-                Collections.list(NetworkInterface.getNetworkInterfaces())
-                    .sortedBy { networkInterface ->
-
-                        when {
-                            networkInterface.name.startsWith("wlan") -> 0
-                            networkInterface.name.startsWith("ap") -> 1
-                            networkInterface.name.contains(
-                                "wifi",
-                                ignoreCase = true
-                            ) -> 2
-                            else -> 3
-                        }
+            val interfaces = Collections.list(NetworkInterface.getNetworkInterfaces())
+                .sortedBy { networkInterface ->
+                    when {
+                        networkInterface.name.startsWith("wlan") -> 0
+                        networkInterface.name.startsWith("ap") -> 1
+                        networkInterface.name.contains("wifi", ignoreCase = true) -> 2
+                        else -> 3
                     }
+                }
 
             for (networkInterface in interfaces) {
-
-                val addresses =
-                    Collections.list(networkInterface.inetAddresses)
-
+                val addresses = Collections.list(networkInterface.inetAddresses)
                 for (address in addresses) {
-
-                    if (!address.isLoopbackAddress &&
-                        address is Inet4Address
-                    ) {
-
+                    if (!address.isLoopbackAddress && address is Inet4Address) {
                         val value = address.hostAddress ?: continue
-
                         if (
                             value.startsWith("192.168.") ||
                             value.startsWith("10.") ||
@@ -222,7 +185,6 @@ class MainActivity : Activity() {
                     }
                 }
             }
-
         } catch (_: Exception) {
         }
 
@@ -230,46 +192,31 @@ class MainActivity : Activity() {
     }
 
     private fun refreshExternalDisplay(force: Boolean = false) {
-
-        val target = displayManager.displays.firstOrNull {
-
-            it.displayId != Display.DEFAULT_DISPLAY &&
-            (it.flags and Display.FLAG_PRESENTATION) != 0
-        }
+        val target = findExternalDisplay()
 
         if (target == null) {
-
             externalPresentation?.dismiss()
             externalPresentation = null
-
             return
         }
 
-        if (externalPresentation?.display?.displayId == target.displayId) {
+        if (!force && externalPresentation?.display?.displayId == target.displayId) {
             return
         }
 
         externalPresentation?.dismiss()
-
-        externalPresentation = GamePresentation(
-            this,
-            target
-        ).also {
+        externalPresentation = GamePresentation(this, target).also {
             it.show()
         }
     }
 
     override fun onDestroy() {
-
         displayManager.unregisterDisplayListener(displayListener)
 
         externalPresentation?.dismiss()
+        externalPresentation = null
 
-        server?.stop(
-            gracePeriodMillis = 500,
-            timeoutMillis = 1000
-        )
-
+        server?.stop(gracePeriodMillis = 500, timeoutMillis = 1000)
         mainWebView.destroy()
 
         super.onDestroy()
@@ -280,20 +227,27 @@ class MainActivity : Activity() {
         display: Display
     ) : Presentation(context, display) {
 
-        override fun onCreate(savedInstanceState: Bundle?) {
+        private var webView: WebView? = null
 
+        override fun onCreate(savedInstanceState: Bundle?) {
             super.onCreate(savedInstanceState)
 
-            val web = WebView(context)
+            val web = WebView(context).apply {
+                settings.javaScriptEnabled = true
+                settings.domStorageEnabled = true
+                webViewClient = WebViewClient()
+                webChromeClient = WebChromeClient()
+                loadUrl("http://127.0.0.1:8080/?mode=display")
+            }
 
-            web.settings.javaScriptEnabled = true
-            web.settings.domStorageEnabled = true
-
-            web.webViewClient = WebViewClient()
-
+            webView = web
             setContentView(web)
+        }
 
-            web.loadUrl("http://127.0.0.1:8080/?mode=display")
+        override fun dismiss() {
+            webView?.destroy()
+            webView = null
+            super.dismiss()
         }
     }
 }
